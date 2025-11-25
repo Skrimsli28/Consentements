@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choix & Respect - Jeu Éducatif</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Contrôles Audio -->
+    <script>
+        // Insérer les contrôles audio dès le chargement
+        document.addEventListener('DOMContentLoaded', () => {
+            document.body.insertAdjacentHTML('beforeend', audioManager.createAudioControls());
+            audioManager.initializeControls();
+            
+            // Ajouter les sons de survol à tous les boutons
+            document.addEventListener('mouseover', (e) => {
+                if (e.target.matches('button, .character-card, .choice-btn')) {
+                    audioManager.playHoverSound();
+                }
+            });
+            
+            // Ajouter les sons de clic à tous les boutons
+            document.addEventListener('click', (e) => {
+                if (e.target.matches('button:not(#audio-toggle):not(#test-sound)')) {
+                    audioManager.playButtonClick();
+                }
+            });
+        });
+    </script>
+
+    <div id="game-container">
+        <!-- Écran d'accueil -->
+        <div id="welcome-screen" class="screen active">
+            <div class="content">
+                <h1>🌟 Choix & Respect 🌟</h1>
+                <p class="subtitle">Un jeu sur le consentement et l'estime de soi</p>
+                <div class="info-box">
+                    <p>Dans ce jeu, tu vas incarner différents personnages et faire face à des situations du quotidien.</p>
+                    <p>Tes choix comptent ! Chaque décision t'aidera à comprendre l'importance du consentement et du respect de soi.</p>
+                </div>
+                <button onclick="game.showCharacterSelection()" class="btn-primary">Commencer</button>
+                <div class="button-group" style="margin-top: 15px;">
+                    <button onclick="game.showQuiz()" class="btn-secondary">Mode Quiz 🧠</button>
+                    <button onclick="game.showResources()" class="btn-secondary">Ressources d'Aide 📞</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sélection de personnage -->
+        <div id="character-selection" class="screen">
+            <div class="content">
+                <h2>Choisis ton personnage</h2>
+                <div class="character-grid">
+                    <div class="character-card" onclick="game.selectCharacter('lea')">
+                        <div class="character-avatar">👧</div>
+                        <h3>Léa, 16 ans</h3>
+                        <p>Lycéenne créative qui apprend à s'affirmer</p>
+                        <button class="btn-secondary">Jouer avec Léa</button>
+                    </div>
+                    <div class="character-card" onclick="game.selectCharacter('malik')">
+                        <div class="character-avatar">👦</div>
+                        <h3>Malik, 17 ans</h3>
+                        <p>Sportif sensible qui découvre ses limites</p>
+                        <button class="btn-secondary">Jouer avec Malik</button>
+                    </div>
+                    <div class="character-card" onclick="game.selectCharacter('sofia')">
+                        <div class="character-avatar">👩</div>
+                        <h3>Sofia, 18 ans</h3>
+                        <p>Étudiante passionnée qui construit sa confiance</p>
+                        <button class="btn-secondary">Jouer avec Sofia</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Écran de jeu -->
+        <div id="game-screen" class="screen">
+            <div class="game-header">
+                <div class="character-info">
+                    <span id="current-character-name"></span>
+                    <span id="scenario-progress"></span>
+                </div>
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+            </div>
+            
+            <div class="game-content">
+                <div class="scenario-box">
+                    <h3 id="scenario-title"></h3>
+                    <div id="scenario-text" class="scenario-text"></div>
+                </div>
+
+                <div id="choices-container" class="choices-container"></div>
+                
+                <div id="feedback-container" class="feedback-container hidden">
+                    <div class="feedback-content">
+                        <div id="feedback-icon"></div>
+                        <div id="feedback-text"></div>
+                        <button onclick="game.nextScenario()" class="btn-primary">Continuer</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Écran de fin -->
+        <div id="end-screen" class="screen">
+            <div class="content">
+                <h2>🎉 Parcours Terminé ! 🎉</h2>
+                <div id="end-character-name" class="character-name"></div>
+                <div id="end-summary" class="summary-box"></div>
+                <div class="key-messages">
+                    <h3>Messages Importants :</h3>
+                    <div class="message-card">
+                        <strong>💪 Le consentement</strong>
+                        <p>C'est toujours OK de dire NON. Tes limites méritent d'être respectées.</p>
+                    </div>
+                    <div class="message-card">
+                        <strong>✨ L'estime de soi</strong>
+                        <p>Tu as de la valeur. Prends soin de toi et écoute tes besoins.</p>
+                    </div>
+                    <div class="message-card">
+                        <strong>🤝 Le respect mutuel</strong>
+                        <p>Respecte les choix des autres comme tu veux que les tiens soient respectés.</p>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button onclick="game.showCharacterSelection()" class="btn-secondary">Choisir un autre personnage</button>
+                    <button onclick="game.showQuiz()" class="btn-secondary">Mode Quiz</button>
+                    <button onclick="game.restart()" class="btn-primary">Recommencer</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Écran Quiz -->
+        <div id="quiz-screen" class="screen">
+            <div class="content">
+                <h2>🧠 Mode Quiz</h2>
+                <p class="subtitle">Teste tes connaissances sur le consentement et l'estime de soi</p>
+                <div id="quiz-content"></div>
+            </div>
+        </div>
+
+        <!-- Écran Ressources -->
+        <div id="resources-screen" class="screen">
+            <div class="content">
+                <h2>📞 Ressources d'Aide</h2>
+                <p class="subtitle">Si tu as besoin de parler ou d'aide, voici des ressources disponibles</p>
+                
+                <div class="resources-section">
+                    <h3>🆘 Numéros d'urgence</h3>
+                    <div class="resource-card urgent">
+                        <strong>SOS Viols Femmes Informations</strong>
+                        <div class="resource-number">0 800 05 95 95</div>
+                        <p>Appel gratuit et anonyme</p>
+                    </div>
+                    <div class="resource-card urgent">
+                        <strong>Fil Santé Jeunes</strong>
+                        <div class="resource-number">0 800 235 236</div>
+                        <p>Pour les 12-25 ans, 7j/7, 9h-23h</p>
+                    </div>
+                    <div class="resource-card urgent">
+                        <strong>3919 - Violence Femmes Info</strong>
+                        <div class="resource-number">3919</div>
+                        <p>Appel gratuit, 24h/24, 7j/7</p>
+                    </div>
+                    <div class="resource-card urgent">
+                        <strong>Jeunes Violence Écoute</strong>
+                        <div class="resource-number">119</div>
+                        <p>Pour les enfants et ados en danger</p>
+                    </div>
+                </div>
+
+                <div class="resources-section">
+                    <h3>🌐 Sites Web Utiles</h3>
+                    <div class="resource-card">
+                        <strong>Jeunes Violence Écoute</strong>
+                        <p>jeunesviolencesecoute.fr</p>
+                    </div>
+                    <div class="resource-card">
+                        <strong>Stop Cybersexisme</strong>
+                        <p>stopcybersexisme.com</p>
+                    </div>
+                    <div class="resource-card">
+                        <strong>Consentement.info</strong>
+                        <p>consentement.info</p>
+                    </div>
+                    <div class="resource-card">
+                        <strong>Centre Hubertine Auclert</strong>
+                        <p>centre-hubertine-auclert.fr</p>
+                    </div>
+                </div>
+
+                <div class="info-box" style="margin-top: 30px;">
+                    <strong>💡 Rappel Important</strong>
+                    <p>Si tu es en danger immédiat, appelle le <strong>17 (Police)</strong> ou le <strong>112 (Urgences européennes)</strong>.</p>
+                    <p>Tu n'es jamais seul·e. Il existe toujours quelqu'un pour t'écouter et t'aider.</p>
+                </div>
+
+                <button onclick="game.restart()" class="btn-primary" style="margin-top: 20px;">Retour à l'accueil</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="audio-manager.js"></script>
+    <script src="scenarios_complete.js"></script>
+    <script src="scenarios_extended.js"></script>
+    <script src="scenarios_extended2.js"></script>
+    <script src="scenarios_extended3.js"></script>
+    <script src="shuffle_scenarios.js"></script>
+    <script src="game_enhanced.js"></script>
+</body>
+</html>
